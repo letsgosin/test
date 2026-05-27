@@ -44,13 +44,10 @@ async def parent_dashboard(
             "assignments_pending": assignments_pending
         })
 
-    return templates.TemplateResponse("parent/dashboard.html", {
-        "request": request,
-        "user": current_user,
+    return templates.TemplateResponse(request=request, name="parent/dashboard.html", context={"user": current_user,
         "parent": parent,
         "children": children,
-        "child_stats": child_stats
-    })
+        "child_stats": child_stats})
 
 @router.get("/profile", response_class=HTMLResponse)
 async def parent_profile(
@@ -59,11 +56,8 @@ async def parent_profile(
     db: AsyncSession = Depends(get_async_db)
 ):
     parent = await ParentRepository.get_by_user_id(db, current_user.id)
-    return templates.TemplateResponse("parent/profile.html", {
-        "request": request,
-        "user": current_user,
-        "parent": parent
-    })
+    return templates.TemplateResponse(request=request, name="parent/profile.html", context={"user": current_user,
+        "parent": parent})
 
 @router.get("/child/{student_id}/attendance", response_class=HTMLResponse)
 async def child_attendance(
@@ -82,12 +76,9 @@ async def child_attendance(
         
     attendance_records = await AttendanceRepository.get_by_student(db, student_id)
     
-    return templates.TemplateResponse("parent/attendance.html", {
-        "request": request,
-        "user": current_user,
+    return templates.TemplateResponse(request=request, name="parent/attendance.html", context={"user": current_user,
         "child": child,
-        "attendance_records": attendance_records
-    })
+        "attendance_records": attendance_records})
 
 @router.get("/child/{student_id}/grades", response_class=HTMLResponse)
 async def child_grades(
@@ -105,12 +96,9 @@ async def child_grades(
         
     grades = await GradeRepository.get_by_student(db, student_id)
     
-    return templates.TemplateResponse("parent/grades.html", {
-        "request": request,
-        "user": current_user,
+    return templates.TemplateResponse(request=request, name="parent/grades.html", context={"user": current_user,
         "child": child,
-        "grades": grades
-    })
+        "grades": grades})
 
 @router.get("/child/{student_id}/homework", response_class=HTMLResponse)
 async def child_homework(
@@ -135,12 +123,9 @@ async def child_homework(
     # assignments = await AssignmentRepository.get_student_assignments(db, student_id)
     assignments = [] # To be implemented
     
-    return templates.TemplateResponse("parent/homework.html", {
-        "request": request,
-        "user": current_user,
+    return templates.TemplateResponse(request=request, name="parent/homework.html", context={"user": current_user,
         "child": child,
-        "assignments": assignments
-    })
+        "assignments": assignments})
 
 @router.get("/notices", response_class=HTMLResponse)
 async def parent_notices(
@@ -152,11 +137,8 @@ async def parent_notices(
     # For now, let's show notices targeting 'all'
     notices = await NoticeRepository.get_by_target_role(db, "all")
     
-    return templates.TemplateResponse("parent/notices.html", {
-        "request": request,
-        "user": current_user,
-        "notices": notices
-    })
+    return templates.TemplateResponse(request=request, name="parent/notices.html", context={"user": current_user,
+        "notices": notices})
 
 @router.get("/chat", response_class=HTMLResponse)
 async def parent_chat(
@@ -167,7 +149,4 @@ async def parent_chat(
     # We can pass initial data or let the frontend fetch it via API
     # Let's pass the user info and let the frontend fetch contacts via API
     # to keep it consistent with the dynamic nature of chat
-    return templates.TemplateResponse("parent/chat.html", {
-        "request": request,
-        "user": current_user
-    })
+    return templates.TemplateResponse(request=request, name="parent/chat.html", context={"user": current_user})

@@ -153,15 +153,9 @@ async def admin_dashboard(
     # Get stats using helper
     stats = await _get_admin_stats(db)
     
-    return templates.TemplateResponse(
-        "admin/dashboard.html",
-        {
-            "request": request,
-            "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="admin/dashboard.html", context={"current_user": current_user,
             "stats": stats,
-            "now": datetime.now()
-        }
-    )
+            "now": datetime.now()})
 
 
 @router.get("/features", response_class=HTMLResponse)
@@ -202,18 +196,12 @@ async def admin_features(
     # Get stats for sidebar
     stats = await _get_admin_stats(db)
     
-    return templates.TemplateResponse(
-        "admin/features.html",
-        {
-            "request": request,
-            "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="admin/features.html", context={"current_user": current_user,
             "features": features,
             "features_by_category": features_by_category,
             "categories": categories,
             "selected_category": category,
-            "stats": stats
-        }
-    )
+            "stats": stats})
 
 
 # Duplicate feature detail route removed
@@ -250,18 +238,12 @@ async def admin_feature_detail(
     # Get stats for sidebar
     stats = await _get_admin_stats(db)
     
-    return templates.TemplateResponse(
-        "admin/feature_detail.html",
-        {
-            "request": request,
-            "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="admin/feature_detail.html", context={"current_user": current_user,
             "feature": feature,
             "permissions": permissions_map,
             "roles": roles,
             "logs": logs,
-            "stats": stats
-        }
-    )
+            "stats": stats})
 
 
 @router.get("/audit", response_class=HTMLResponse)
@@ -285,16 +267,10 @@ async def admin_audit_logs(
     # Get stats for sidebar
     stats = await _get_admin_stats(db)
     
-    return templates.TemplateResponse(
-        "admin/audit_logs.html",
-        {
-            "request": request,
-            "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="admin/audit_logs.html", context={"current_user": current_user,
             "logs": logs,
             "feature_code": feature_code,
-            "stats": stats
-        }
-    )
+            "stats": stats})
 
 
 @router.get("/settings", response_class=HTMLResponse)
@@ -309,14 +285,8 @@ async def admin_settings(
     # Get stats for sidebar
     stats = await _get_admin_stats(db)
     
-    return templates.TemplateResponse(
-        "admin/settings.html",
-        {
-            "request": request,
-            "current_user": current_user,
-            "stats": stats
-        }
-    )
+    return templates.TemplateResponse(request=request, name="admin/settings.html", context={"current_user": current_user,
+            "stats": stats})
 
 
 # ------------------ ADDITIONAL ADMIN PAGES ------------------
@@ -340,15 +310,9 @@ async def admin_users(
     # Get stats for sidebar
     stats = await _get_admin_stats(db)
     
-    return templates.TemplateResponse(
-        "admin/users.html",
-        {
-            "request": request,
-            "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="admin/users.html", context={"current_user": current_user,
             "users": users,
-            "stats": stats
-        }
-    )
+            "stats": stats})
 
 
 @router.get("/academic", response_class=HTMLResponse)
@@ -375,16 +339,10 @@ async def admin_academic(
     # Get stats for sidebar
     stats = await _get_admin_stats(db)
     
-    return templates.TemplateResponse(
-        "admin/academic.html",
-        {
-            "request": request,
-            "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="admin/academic.html", context={"current_user": current_user,
             "courses": courses,
             "departments": departments,
-            "stats": stats
-        }
-    )
+            "stats": stats})
 
 
 @router.get("/finance", response_class=HTMLResponse)
@@ -410,16 +368,10 @@ async def admin_finance(
     # Get stats for sidebar
     stats = await _get_admin_stats(db)
     
-    return templates.TemplateResponse(
-        "admin/finance.html",
-        {
-            "request": request,
-            "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="admin/finance.html", context={"current_user": current_user,
             "fee_records": fee_records,
             "fee_structures": fee_structures,
-            "stats": stats
-        }
-    )
+            "stats": stats})
 
 
 # ------------------ SYSTEM MONITORING ------------------
@@ -435,14 +387,8 @@ async def admin_system(
     """
     stats = await _get_admin_stats(db)
     
-    return templates.TemplateResponse(
-        "admin/system.html",
-        {
-            "request": request,
-            "current_user": current_user,
-            "stats": stats
-        }
-    )
+    return templates.TemplateResponse(request=request, name="admin/system.html", context={"current_user": current_user,
+            "stats": stats})
 
 
 # ------------------ SECURITY CONTROL ------------------
@@ -458,14 +404,8 @@ async def admin_security(
     """
     stats = await _get_admin_stats(db)
     
-    return templates.TemplateResponse(
-        "admin/security.html",
-        {
-            "request": request,
-            "current_user": current_user,
-            "stats": stats
-        }
-    )
+    return templates.TemplateResponse(request=request, name="admin/security.html", context={"current_user": current_user,
+            "stats": stats})
 
 
 # ------------------ BACKUP & RESTORE ------------------
@@ -481,14 +421,8 @@ async def admin_backup(
     """
     stats = await _get_admin_stats(db)
     
-    return templates.TemplateResponse(
-        "admin/backup.html",
-        {
-            "request": request,
-            "current_user": current_user,
-            "stats": stats
-        }
-    )
+    return templates.TemplateResponse(request=request, name="admin/backup.html", context={"current_user": current_user,
+            "stats": stats})
 
 
 # ------------------ REPORTS ------------------
@@ -504,14 +438,8 @@ async def admin_reports(
     """
     stats = await _get_admin_stats(db)
     
-    return templates.TemplateResponse(
-        "admin/reports.html",
-        {
-            "request": request,
-            "current_user": current_user,
-            "stats": stats
-        }
-    )
+    return templates.TemplateResponse(request=request, name="admin/reports.html", context={"current_user": current_user,
+            "stats": stats})
 
 
 # ------------------ NOTICES ------------------
@@ -533,15 +461,9 @@ async def admin_notices(
     
     stats = await _get_admin_stats(db)
     
-    return templates.TemplateResponse(
-        "admin/notices.html",
-        {
-            "request": request,
-            "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="admin/notices.html", context={"current_user": current_user,
             "notices": notices,
-            "stats": stats
-        }
-    )
+            "stats": stats})
 
 
 # ------------------ COMMUNICATION ------------------
@@ -557,14 +479,8 @@ async def admin_communication(
     """
     stats = await _get_admin_stats(db)
     
-    return templates.TemplateResponse(
-        "admin/communication.html",
-        {
-            "request": request,
-            "current_user": current_user,
-            "stats": stats
-        }
-    )
+    return templates.TemplateResponse(request=request, name="admin/communication.html", context={"current_user": current_user,
+            "stats": stats})
 
 
 # ------------------ MEDIA ------------------
@@ -580,14 +496,8 @@ async def admin_media(
     """
     stats = await _get_admin_stats(db)
     
-    return templates.TemplateResponse(
-        "admin/media.html",
-        {
-            "request": request,
-            "current_user": current_user,
-            "stats": stats
-        }
-    )
+    return templates.TemplateResponse(request=request, name="admin/media.html", context={"current_user": current_user,
+            "stats": stats})
 
 
 # ------------------ ADVANCED FEATURES ------------------
@@ -603,11 +513,5 @@ async def admin_advanced(
     """
     stats = await _get_admin_stats(db)
     
-    return templates.TemplateResponse(
-        "admin/advanced.html",
-        {
-            "request": request,
-            "current_user": current_user,
-            "stats": stats
-        }
-    )
+    return templates.TemplateResponse(request=request, name="admin/advanced.html", context={"current_user": current_user,
+            "stats": stats})

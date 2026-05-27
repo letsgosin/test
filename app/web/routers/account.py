@@ -28,12 +28,9 @@ async def account_dashboard(
     stats = await service.get_dashboard_stats()
     payments = await service.get_all_payments()
     
-    return templates.TemplateResponse("account/dashboard.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="account/dashboard.html", context={"current_user": current_user,
         "stats": stats,
-        "payments": payments[:10]
-    })
+        "payments": payments[:10]})
 
 @router.get("/record-payment")
 async def record_payment_page(
@@ -50,11 +47,8 @@ async def record_payment_page(
     )
     teachers = teachers_result.scalars().all()
     
-    return templates.TemplateResponse("account/record_teacher_payment.html", {
-        "request": request,
-        "current_user": current_user,
-        "teachers": teachers
-    })
+    return templates.TemplateResponse(request=request, name="account/record_teacher_payment.html", context={"current_user": current_user,
+        "teachers": teachers})
 
 @router.post("/record-payment")
 async def record_payment_action(
@@ -90,13 +84,10 @@ async def record_payment_action(
     )
     teachers = teachers_result.scalars().all()
     
-    return templates.TemplateResponse("account/record_teacher_payment.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="account/record_teacher_payment.html", context={"current_user": current_user,
         "teachers": teachers,
         "success": True,
-        "message": "Payment recorded successfully!"
-    })
+        "message": "Payment recorded successfully!"})
 
 @router.get("/fees")
 async def fees_list(
@@ -113,12 +104,9 @@ async def fees_list(
     fees = await service.get_fee_payments()
     pending = await service.get_pending_fees()
     
-    return templates.TemplateResponse("account/fees.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="account/fees.html", context={"current_user": current_user,
         "fees": fees,
-        "pending": pending
-    })
+        "pending": pending})
 
 @router.get("/fees/record")
 async def record_fee_page(
@@ -135,11 +123,8 @@ async def record_fee_page(
     )
     students = students_result.scalars().all()
     
-    return templates.TemplateResponse("account/record_fee.html", {
-        "request": request,
-        "current_user": current_user,
-        "students": students
-    })
+    return templates.TemplateResponse(request=request, name="account/record_fee.html", context={"current_user": current_user,
+        "students": students})
 
 @router.post("/fees/record")
 async def record_fee_action(
@@ -182,11 +167,8 @@ async def payments_history(
     
     payments = await service.get_all_payments()
     
-    return templates.TemplateResponse("account/payments.html", {
-        "request": request,
-        "current_user": current_user,
-        "payments": payments
-    })
+    return templates.TemplateResponse(request=request, name="account/payments.html", context={"current_user": current_user,
+        "payments": payments})
 
 @router.get("/reports")
 async def financial_reports(
@@ -210,13 +192,10 @@ async def financial_reports(
     
     report = await service.get_monthly_report(year, month)
     
-    return templates.TemplateResponse("account/reports.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="account/reports.html", context={"current_user": current_user,
         "report": report,
         "year": year,
-        "month": month
-    })
+        "month": month})
 @router.get("/profile")
 async def account_profile(
     request: Request,
@@ -226,7 +205,4 @@ async def account_profile(
     if current_user.role != UserRole.ACCOUNT_SECTION:
         raise HTTPException(status_code=403, detail="Access denied")
     
-    return templates.TemplateResponse("account/profile.html", {
-        "request": request,
-        "current_user": current_user
-    })
+    return templates.TemplateResponse(request=request, name="account/profile.html", context={"current_user": current_user})

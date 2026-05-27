@@ -29,13 +29,10 @@ async def exam_dashboard(
     results = await service.get_summarized_results(limit=5)
     notices = await service.get_notices()
     
-    return templates.TemplateResponse("exam_section/dashboard.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="exam_section/dashboard.html", context={"current_user": current_user,
         "stats": stats,
         "results": results[:10],  # Show last 10 results
-        "notices": notices[:5]  # Show last 5 notices
-    })
+        "notices": notices[:5]}) # Show last 5 notices
 
 @router.get("/post-result")
 async def post_result_page(
@@ -64,16 +61,13 @@ async def post_result_page(
     sections_res = await db.execute(select(Student.section).distinct())
     sections = sorted([r for r in sections_res.scalars().all() if r])
     
-    return templates.TemplateResponse("exam_section/post_result.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="exam_section/post_result.html", context={"current_user": current_user,
         "students": students,
         "courses": courses,
         "filters": {
             "grades": grades,
             "sections": sections
-        }
-    })
+        }})
 
 @router.post("/post-result")
 async def post_result_action(
@@ -119,9 +113,7 @@ async def post_result_action(
     sections_res = await db.execute(select(Student.section).distinct())
     sections = sorted([r for r in sections_res.scalars().all() if r])
     
-    return templates.TemplateResponse("exam_section/post_result.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="exam_section/post_result.html", context={"current_user": current_user,
         "students": students,
         "courses": courses,
         "filters": {
@@ -129,8 +121,7 @@ async def post_result_action(
             "sections": sections
         },
         "success": True,
-        "message": f"Successfully published marks for {len(results_data)} subjects!"
-    })
+        "message": f"Successfully published marks for {len(results_data)} subjects!"})
 
 @router.get("/results")
 async def all_results(
@@ -168,9 +159,7 @@ async def all_results(
     semesters_res = await db.execute(select(ExamResult.semester).distinct())
     semesters = [r for r in semesters_res.scalars().all() if r]
     
-    return templates.TemplateResponse("exam_section/results.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="exam_section/results.html", context={"current_user": current_user,
         "results": results_with_details,
         "filters": {
             "grades": grades,
@@ -184,8 +173,7 @@ async def all_results(
             "exam_type": exam_type,
             "semester": semester,
             "search": search
-        }
-    })
+        }})
 
 @router.get("/grade-sheet/{student_id}")
 async def grade_sheet(
@@ -222,13 +210,10 @@ async def grade_sheet(
         )
         results = results_result.scalars().all()
     
-    return templates.TemplateResponse("exam_section/grade_sheet.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="exam_section/grade_sheet.html", context={"current_user": current_user,
         "student": student,
         "results": results,
-        "semester": semester
-    })
+        "semester": semester})
 
 @router.get("/notices")
 async def exam_notices(
@@ -244,11 +229,8 @@ async def exam_notices(
     
     notices = await service.get_notices()
     
-    return templates.TemplateResponse("exam_section/notices.html", {
-        "request": request,
-        "current_user": current_user,
-        "notices": notices
-    })
+    return templates.TemplateResponse(request=request, name="exam_section/notices.html", context={"current_user": current_user,
+        "notices": notices})
 
 @router.get("/notices/create")
 async def create_notice_page(
@@ -259,10 +241,7 @@ async def create_notice_page(
     if current_user.role != UserRole.EXAM_SECTION:
         raise HTTPException(status_code=403, detail="Access denied")
     
-    return templates.TemplateResponse("exam_section/create_notice.html", {
-        "request": request,
-        "current_user": current_user
-    })
+    return templates.TemplateResponse(request=request, name="exam_section/create_notice.html", context={"current_user": current_user})
 
 @router.post("/notices/create")
 async def create_notice_action(
@@ -300,7 +279,4 @@ async def exam_profile(
     if current_user.role != UserRole.EXAM_SECTION:
         raise HTTPException(status_code=403, detail="Access denied")
     
-    return templates.TemplateResponse("exam_section/profile.html", {
-        "request": request,
-        "current_user": current_user
-    })
+    return templates.TemplateResponse(request=request, name="exam_section/profile.html", context={"current_user": current_user})

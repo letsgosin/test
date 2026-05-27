@@ -331,9 +331,19 @@
         {% endset %}
         {% set _sidebar_html = _sidebar_html | trim %}
 
-        {% if _sidebar_html %}
-        <div class="container-fluid py-4">
+        {% set _page_title %}
+        {% block page_title %}{% endblock %}
+        {% endset %}
+        {% set _page_title = _page_title | trim %}
+
+        {% set _page_actions %}
+        {% block page_actions %}{% endblock %}
+        {% endset %}
+        {% set _page_actions = _page_actions | trim %}
+
+        <div class="{% if _sidebar_html %}container-fluid{% else %}container{% endif %} py-4">
             <div class="row">
+                {% if _sidebar_html %}
                 <!-- Sidebar (Desktop) -->
                 <div class="col-xl-2 col-lg-3 d-none d-lg-block">
                     <div class="sidebar p-3">
@@ -352,23 +362,23 @@
                         </div>
                     </div>
                 </div>
+                {% endif %}
+
                 <!-- Main Content Area -->
-                <div class="col-xl-10 col-lg-9">
-                    {% if self.page_title() | trim %}
+                <div class="{% if _sidebar_html %}col-xl-10 col-lg-9{% else %}col-12{% endif %}">
+                    {% if _page_title %}
                     <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h3 class="fw-bold mb-0">{% block page_title %}{% endblock %}</h3>
-                        {% block page_actions %}{% endblock %}
+                        <h3 class="fw-bold mb-0">{{ _page_title }}</h3>
+                        {% if _page_actions %}
+                        <div>{{ _page_actions }}</div>
+                        {% endif %}
                     </div>
-                    {% endif %}
                     {% endif %}
 
                     {% block content %}{% endblock %}
-
-                    {% if _sidebar_html %}
                 </div>
             </div>
         </div>
-        {% endif %}
     </main>
 
     <!-- Footer -->

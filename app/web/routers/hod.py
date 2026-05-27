@@ -22,11 +22,8 @@ async def hod_dashboard(
     service = DepartmentService(repo)
     stats = await service.get_hod_dashboard(current_user.id)
     
-    return templates.TemplateResponse("hod/dashboard.html", {
-        "request": request,
-        "current_user": current_user,
-        "stats": stats
-    })
+    return templates.TemplateResponse(request=request, name="hod/dashboard.html", context={"current_user": current_user,
+        "stats": stats})
 
 @router.get("/teachers")
 async def hod_teachers(
@@ -48,12 +45,9 @@ async def hod_teachers(
     
     teachers = await service.get_department_teachers(department.id)
     
-    return templates.TemplateResponse("hod/teachers.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="hod/teachers.html", context={"current_user": current_user,
         "department": department,
-        "teachers": teachers
-    })
+        "teachers": teachers})
 
 @router.get("/students")
 async def hod_students(
@@ -75,12 +69,9 @@ async def hod_students(
     
     students = await service.get_department_students(department.id)
     
-    return templates.TemplateResponse("hod/students.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="hod/students.html", context={"current_user": current_user,
         "department": department,
-        "students": students
-    })
+        "students": students})
 
 @router.get("/students/{student_id}/performance")
 async def student_performance(
@@ -112,12 +103,9 @@ async def student_performance(
     )
     results = exam_result.scalars().all()
     
-    return templates.TemplateResponse("hod/student_performance.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="hod/student_performance.html", context={"current_user": current_user,
         "student": student,
-        "results": results
-    })
+        "results": results})
 
 @router.get("/reports")
 async def hod_reports(
@@ -142,14 +130,11 @@ async def hod_reports(
     students = await service.get_department_students(department.id)
     courses = await service.get_department_courses(department.id)
     
-    return templates.TemplateResponse("hod/reports.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="hod/reports.html", context={"current_user": current_user,
         "department": department,
         "teachers": teachers,
         "students": students,
-        "courses": courses
-    })
+        "courses": courses})
 @router.get("/profile")
 async def hod_profile(
     request: Request,
@@ -165,8 +150,5 @@ async def hod_profile(
     # Get department for this HOD
     department = await service.get_hod_department(current_user.id)
     
-    return templates.TemplateResponse("hod/profile.html", {
-        "request": request,
-        "current_user": current_user,
-        "department": department
-    })
+    return templates.TemplateResponse(request=request, name="hod/profile.html", context={"current_user": current_user,
+        "department": department})

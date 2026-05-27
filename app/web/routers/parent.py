@@ -40,35 +40,32 @@ async def parent_dashboard(request: Request, current_user: User = Depends(get_cu
         
     unread_count = await MessageRepository.get_unread_count(db, current_user.id)
     
-    return templates.TemplateResponse("parent/dashboard.html", {
-        "request": request, 
-        "current_user": current_user, 
+    return templates.TemplateResponse(request=request, name="parent/dashboard.html", context={"current_user": current_user, 
         "children": data["children"],
-        "unread_count": unread_count
-    })
+        "unread_count": unread_count})
 
 @router.get("/parent/child/{id}/attendance")
 async def parent_child_attendance(request: Request, id: int, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
     data = await ParentService.get_child_attendance(db, id)
-    return templates.TemplateResponse("parent/attendance.html", {"request": request, "current_user": current_user, "attendance": data})
+    return templates.TemplateResponse(request=request, name="parent/attendance.html", context={"current_user": current_user, "attendance": data})
 
 @router.get("/parent/child/{id}/grades")
 async def parent_child_grades(request: Request, id: int, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
     data = await ParentService.get_child_grades(db, id)
-    return templates.TemplateResponse("parent/grades.html", {"request": request, "current_user": current_user, "grades": data})
+    return templates.TemplateResponse(request=request, name="parent/grades.html", context={"current_user": current_user, "grades": data})
 
 @router.get("/parent/child/{id}/homework")
 async def parent_child_homework(request: Request, id: int, current_user: User = Depends(get_current_user)):
-    return templates.TemplateResponse("parent/homework.html", {"request": request, "current_user": current_user})
+    return templates.TemplateResponse(request=request, name="parent/homework.html", context={"current_user": current_user})
 
 @router.get("/parent/chat")
 async def parent_chat(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
-    return templates.TemplateResponse("parent/chat.html", {"request": request, "current_user": current_user, "user": current_user})
+    return templates.TemplateResponse(request=request, name="parent/chat.html", context={"current_user": current_user, "user": current_user})
 
 @router.get("/parent/notices")
 async def parent_notices(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
-    return templates.TemplateResponse("parent/notices.html", {"request": request, "current_user": current_user})
+    return templates.TemplateResponse(request=request, name="parent/notices.html", context={"current_user": current_user})
 
 @router.get("/parent/profile")
 async def parent_profile(request: Request, current_user: User = Depends(get_current_user)):
-    return templates.TemplateResponse("parent/profile.html", {"request": request, "current_user": current_user})
+    return templates.TemplateResponse(request=request, name="parent/profile.html", context={"current_user": current_user})

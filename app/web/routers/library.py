@@ -30,14 +30,11 @@ async def library_dashboard(
     loans = await service.get_all_loans()
     overdue = await service.get_overdue_loans()
     
-    return templates.TemplateResponse("library/dashboard.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="library/dashboard.html", context={"current_user": current_user,
         "stats": stats,
         "loans": loans[:10],
         "overdue_count": len(overdue),
-        "today": date.today()
-    })
+        "today": date.today()})
 
 @router.get("/issue-book")
 async def issue_book_page(
@@ -97,9 +94,7 @@ async def issue_book_page(
         )
         selected_book = book_result.scalar_one_or_none()
     
-    return templates.TemplateResponse("library/issue_book.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="library/issue_book.html", context={"current_user": current_user,
         "students": students,
         "available_books": available_books,
         "selected_book_id": book_id,
@@ -110,8 +105,7 @@ async def issue_book_page(
             "search": search
         },
         "available_grades": available_grades,
-        "available_sections": available_sections
-    })
+        "available_sections": available_sections})
 
 @router.post("/issue-book")
 async def issue_book_action(
@@ -166,17 +160,14 @@ async def issue_book_action(
     )
     available_books = books_result.scalars().all()
     
-    return templates.TemplateResponse("library/issue_book.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="library/issue_book.html", context={"current_user": current_user,
         "students": students,
         "available_books": available_books,
         "filters": {"grade": None, "section": None, "search": None},
         "available_grades": available_grades,
         "available_sections": available_sections,
         "success": True,
-        "message": "Book issued successfully!"
-    })
+        "message": "Book issued successfully!"})
 
 @router.get("/return-book")
 async def return_book_page(
@@ -234,9 +225,7 @@ async def return_book_page(
     )
     available_sections = [s[0] for s in sections_result.all() if s[0]]
     
-    return templates.TemplateResponse("library/return_book.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="library/return_book.html", context={"current_user": current_user,
         "loans": loans,
         "today": date.today(),
         "filters": {
@@ -245,8 +234,7 @@ async def return_book_page(
             "section": section
         },
         "available_grades": available_grades,
-        "available_sections": available_sections
-    })
+        "available_sections": available_sections})
 
 @router.post("/return-book/{loan_id}")
 async def return_book_action(
@@ -296,12 +284,9 @@ async def overdue_books(
             loan.student = student  # Attach student to loan object
             overdue.append(loan)
     
-    return templates.TemplateResponse("library/overdue.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="library/overdue.html", context={"current_user": current_user,
         "overdue": overdue,
-        "today": today_date
-    })
+        "today": today_date})
 
 @router.get("/history/{student_id}")
 async def student_history(
@@ -327,12 +312,9 @@ async def student_history(
     
     history = await service.get_student_history(student_id)
     
-    return templates.TemplateResponse("library/history.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="library/history.html", context={"current_user": current_user,
         "student": student,
-        "history": history
-    })
+        "history": history})
 
 @router.get("/books")
 async def book_catalog(
@@ -352,12 +334,9 @@ async def book_catalog(
     else:
         books = await service.get_all_books()
     
-    return templates.TemplateResponse("library/books.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="library/books.html", context={"current_user": current_user,
         "books": books,
-        "search": search
-    })
+        "search": search})
 
 @router.get("/books/add")
 async def add_book_page(
@@ -368,10 +347,7 @@ async def add_book_page(
     if current_user.role != UserRole.LIBRARY_MANAGER:
         raise HTTPException(status_code=403, detail="Access denied")
     
-    return templates.TemplateResponse("library/add_book.html", {
-        "request": request,
-        "current_user": current_user
-    })
+    return templates.TemplateResponse(request=request, name="library/add_book.html", context={"current_user": current_user})
 
 @router.post("/books/add")
 async def add_book_action(
@@ -410,7 +386,4 @@ async def library_profile(
     if current_user.role != UserRole.LIBRARY_MANAGER:
         raise HTTPException(status_code=403, detail="Access denied")
     
-    return templates.TemplateResponse("library/profile.html", {
-        "request": request,
-        "current_user": current_user
-    })
+    return templates.TemplateResponse(request=request, name="library/profile.html", context={"current_user": current_user})

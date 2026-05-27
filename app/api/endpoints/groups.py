@@ -24,14 +24,8 @@ async def list_groups(
     
     groups = await group_service.get_user_groups(current_user.id, current_user.role)
     
-    return request.app.state.templates.TemplateResponse(
-        "groups/group_list.html",
-        {
-            "request": request,
-            "current_user": current_user,
-            "groups": groups
-        }
-    )
+    return request.app.state.templates.TemplateResponse(request=request, name="groups/group_list.html", context={"current_user": current_user,
+            "groups": groups})
 
 @router.get("/create", response_class=HTMLResponse)
 async def create_group_page(
@@ -45,13 +39,7 @@ async def create_group_page(
         request.session["error"] = "Only Authority can create groups"
         return RedirectResponse(url="/groups", status_code=303)
 
-    return request.app.state.templates.TemplateResponse(
-        "groups/create_group.html",
-        {
-            "request": request,
-            "current_user": current_user
-        }
-    )
+    return request.app.state.templates.TemplateResponse(request=request, name="groups/create_group.html", context={"current_user": current_user})
 
 @router.post("/create", response_class=RedirectResponse)
 async def create_group(
@@ -98,15 +86,9 @@ async def group_detail(
         if not group_details:
              raise HTTPException(status_code=404, detail="Group not found")
              
-        return request.app.state.templates.TemplateResponse(
-            "groups/group_detail.html",
-            {
-                "request": request,
-                "current_user": current_user,
+        return request.app.state.templates.TemplateResponse(request=request, name="groups/group_detail.html", context={"current_user": current_user,
                 "group": group_details,
-                "is_teacher": group_details["user_role"] == "teacher"
-            }
-        )
+                "is_teacher": group_details["user_role"] == "teacher"})
     except HTTPException:
         raise
     except Exception as e:
@@ -138,14 +120,8 @@ async def edit_group_page(
             request.session["error"] = "Only group creator or teachers can edit group details"
             return RedirectResponse(url=f"/groups/{group_id}", status_code=303)
         
-        return request.app.state.templates.TemplateResponse(
-            "groups/edit_group.html",
-            {
-                "request": request,
-                "current_user": current_user,
-                "group": group_data
-            }
-        )
+        return request.app.state.templates.TemplateResponse(request=request, name="groups/edit_group.html", context={"current_user": current_user,
+                "group": group_data})
     except HTTPException:
         raise
     except Exception as e:
@@ -209,17 +185,11 @@ async def manage_members_page(
                 group_id, search, current_user.id
             )
         
-        return request.app.state.templates.TemplateResponse(
-            "groups/manage_members.html",
-            {
-                "request": request,
-                "current_user": current_user,
+        return request.app.state.templates.TemplateResponse(request=request, name="groups/manage_members.html", context={"current_user": current_user,
                 "group": group_details,
                 "search": search,
                 "search_results": search_results,
-                "roles": [role.value for role in GroupMemberRole]
-            }
-        )
+                "roles": [role.value for role in GroupMemberRole]})
     except HTTPException:
         raise
     except Exception as e:

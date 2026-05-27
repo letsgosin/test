@@ -38,11 +38,7 @@ async def list_posts(
         # Get user role for permissions
         user_role = await group_repo.get_member_role(group_id, current_user.id)
         
-        return request.app.state.templates.TemplateResponse(
-            "groups/group_posts.html",
-            {
-                "request": request,
-                "current_user": current_user,
+        return request.app.state.templates.TemplateResponse(request=request, name="groups/group_posts.html", context={"current_user": current_user,
                 "group": {
                     "id": group_id,
                     "name": posts_data["group_name"]
@@ -52,9 +48,7 @@ async def list_posts(
                 "page": page,
                 "has_more": posts_data["has_more"],
                 "is_teacher": user_role == "teacher",
-                "post_types": ["notice", "note", "link"]
-            }
-        )
+                "post_types": ["notice", "note", "link"]})
     except HTTPException:
         raise
     except Exception as e:
@@ -81,15 +75,9 @@ async def create_post_page(
     if not (is_authority or is_teacher):
         raise HTTPException(status_code=403, detail="Only Authority and Teachers can create posts")
     
-    return request.app.state.templates.TemplateResponse(
-        "groups/new_post.html",
-        {
-            "request": request,
-            "current_user": current_user,
+    return request.app.state.templates.TemplateResponse(request=request, name="groups/new_post.html", context={"current_user": current_user,
             "group_id": group_id,
-            "post_types": ["notice", "note", "link"]
-        }
-    )
+            "post_types": ["notice", "note", "link"]})
 
 @router.post("/create", response_class=RedirectResponse)
 async def create_post(
@@ -155,17 +143,11 @@ async def view_post(
     # Get user role
     user_role = await group_repo.get_member_role(group_id, current_user.id)
     
-    return request.app.state.templates.TemplateResponse(
-        "groups/view_post.html",
-        {
-            "request": request,
-            "current_user": current_user,
+    return request.app.state.templates.TemplateResponse(request=request, name="groups/view_post.html", context={"current_user": current_user,
             "post": post,
             "group_id": group_id,
             "is_teacher": user_role == "teacher",
-            "is_author": post.author_id == current_user.id
-        }
-    )
+            "is_author": post.author_id == current_user.id})
 
 @router.post("/{post_id}/delete", response_class=RedirectResponse)
 async def delete_post(

@@ -47,16 +47,13 @@ async def teacher_dashboard(request: Request, current_user: User = Depends(get_c
         
     unread_count = await MessageRepository.get_unread_count(db, current_user.id)
     
-    return templates.TemplateResponse("teacher/dashboard.html", {
-        "request": request, 
-        "current_user": current_user, 
+    return templates.TemplateResponse(request=request, name="teacher/dashboard.html", context={"current_user": current_user, 
         "teacher": data["teacher"], 
         "courses": data["courses"], 
         "assignments": data["recent_assignments"], 
         "stats": data["stats"], 
         "unread_count": unread_count, 
-        "recent_messages": []
-    })
+        "recent_messages": []})
 
 @router.get("/teacher/profile")
 async def teacher_profile(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -75,7 +72,7 @@ async def teacher_profile(request: Request, current_user: User = Depends(get_cur
         "joining_date": teacher.joining_date.strftime('%Y-%m-%d') if teacher.joining_date else "N/A", 
         "profile_pic": current_user.profile_picture or "/static/images/default-avatar.png"
     }
-    return templates.TemplateResponse("teacher/profile.html", {"request": request, "current_user": current_user, "teacher_data": teacher_data})
+    return templates.TemplateResponse(request=request, name="teacher/profile.html", context={"current_user": current_user, "teacher_data": teacher_data})
 
 @router.post("/teacher/profile")
 async def teacher_update_profile(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -115,26 +112,23 @@ async def teacher_students(request: Request, grade: str = None, section: str = N
             "pending_assignments": 0, # Placeholder
             "avatar": f"https://ui-avatars.com/api/?name={s.user.full_name.replace(' ', '+') if s.user else 'User'}&background=random"
         })
-    return templates.TemplateResponse("teacher/students.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="teacher/students.html", context={"current_user": current_user,
         "teacher": current_user,
         "students": formatted,
         "search_query": search,
-        "filters": {"grade": grade, "section": section}
-    })
+        "filters": {"grade": grade, "section": section}})
 
 @router.get("/teacher/students/{student_id}")
 async def teacher_student_detail(request: Request, student_id: int, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
     student = await StudentRepository.get_by_id(db, student_id)
     if not student: raise HTTPException(status_code=404, detail="Student not found")
-    return templates.TemplateResponse("teacher/student_detail.html", {"request": request, "current_user": current_user, "teacher": current_user, "student": student, "student_id": student_id})
+    return templates.TemplateResponse(request=request, name="teacher/student_detail.html", context={"current_user": current_user, "teacher": current_user, "student": student, "student_id": student_id})
 
 @router.get("/teacher/students/{student_id}/grades")
 async def teacher_student_grades(request: Request, student_id: int, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
     student = await StudentRepository.get_by_id(db, student_id)
     if not student: raise HTTPException(status_code=404, detail="Student not found")
-    return templates.TemplateResponse("teacher/student_grades.html", {"request": request, "current_user": current_user, "teacher": current_user, "student": student, "grades": []})
+    return templates.TemplateResponse(request=request, name="teacher/student_grades.html", context={"current_user": current_user, "teacher": current_user, "student": student, "grades": []})
 
 @router.post("/teacher/students/{student_id}/contact")
 async def teacher_contact_student(student_id: int, request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -148,7 +142,7 @@ async def teacher_contact_student(student_id: int, request: Request, current_use
 async def teacher_messages(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
     messages = await MessageRepository.get_inbox(db, current_user.id)
     unread = await MessageRepository.get_unread_count(db, current_user.id)
-    return templates.TemplateResponse("teacher/messages.html", {"request": request, "current_user": current_user, "teacher": current_user, "messages": messages, "unread_count": unread})
+    return templates.TemplateResponse(request=request, name="teacher/messages.html", context={"current_user": current_user, "teacher": current_user, "messages": messages, "unread_count": unread})
 
 @router.post("/teacher/messages/{message_id}/read")
 async def teacher_mark_message_read(message_id: int, db: AsyncSession = Depends(get_async_db), current_user: User = Depends(get_current_user)):
@@ -163,16 +157,13 @@ async def teacher_assignments(request: Request, current_user: User = Depends(get
         
     data = await TeacherService.get_assignments_data(db, teacher.id)
     
-    return templates.TemplateResponse("teacher/assignments.html", {
-        "request": request, 
-        "current_user": current_user, 
+    return templates.TemplateResponse(request=request, name="teacher/assignments.html", context={"current_user": current_user, 
         "teacher": current_user, 
         "assignments": data["assignments"], 
         "stats": data["stats"], 
         "subjects": DEPARTMENTS, 
         "classes": GRADE_LEVELS, 
-        "upcoming_deadlines": [a for a in data["assignments"] if not a["is_overdue"]][:3]
-    })
+        "upcoming_deadlines": [a for a in data["assignments"] if not a["is_overdue"]][:3]})
 
 @router.get("/teacher/assignments/{id}/edit")
 async def teacher_edit_assignment(request: Request, id: int, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -180,7 +171,7 @@ async def teacher_edit_assignment(request: Request, id: int, current_user: User 
     if not assignment: raise HTTPException(status_code=404)
     teacher = await TeacherRepository.get_by_user_id(db, current_user.id)
     courses = await CourseRepository.get_all(db, teacher_id=teacher.id) if teacher else []
-    return templates.TemplateResponse("teacher/edit_assignment.html", {"request": request, "current_user": current_user, "teacher": current_user, "assignment": assignment, "courses": courses})
+    return templates.TemplateResponse(request=request, name="teacher/edit_assignment.html", context={"current_user": current_user, "teacher": current_user, "assignment": assignment, "courses": courses})
 
 @router.post("/teacher/assignments/{id}/edit")
 async def teacher_edit_assignment_post(request: Request, id: int, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -198,7 +189,7 @@ async def teacher_edit_assignment_post(request: Request, id: int, current_user: 
 async def teacher_create_assignment(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
     teacher = await TeacherRepository.get_by_user_id(db, current_user.id)
     courses = await CourseRepository.get_all(db, teacher_id=teacher.id) if teacher else []
-    return templates.TemplateResponse("teacher/create_assignment.html", {"request": request, "current_user": current_user, "teacher": current_user, "courses": courses, "subjects": DEPARTMENTS, "classes": GRADE_LEVELS, "sections": SECTIONS})
+    return templates.TemplateResponse(request=request, name="teacher/create_assignment.html", context={"current_user": current_user, "teacher": current_user, "courses": courses, "subjects": DEPARTMENTS, "classes": GRADE_LEVELS, "sections": SECTIONS})
 
 @router.post("/teacher/assignments/create")
 async def teacher_create_assignment_post(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -260,7 +251,7 @@ async def teacher_view_submissions(request: Request, id: int, current_user: User
     if not assignment: raise HTTPException(status_code=404, detail="Assignment not found")
     res = await db.execute(select(AssignmentSubmission).filter(AssignmentSubmission.assignment_id == id))
     submissions = res.scalars().all()
-    return templates.TemplateResponse("teacher/view_submissions.html", {"request": request, "current_user": current_user, "teacher": current_user, "assignment": assignment, "submissions": submissions})
+    return templates.TemplateResponse(request=request, name="teacher/view_submissions.html", context={"current_user": current_user, "teacher": current_user, "assignment": assignment, "submissions": submissions})
 
 @router.post("/teacher/assignments/submissions/{submission_id}/grade")
 async def teacher_grade_submission(submission_id: int, request: Request, db: AsyncSession = Depends(get_async_db), current_user: User = Depends(get_current_user)):
@@ -282,7 +273,7 @@ async def teacher_delete_assignment(request: Request, id: int, current_user: Use
 async def teacher_upload_notes(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
     teacher = await TeacherRepository.get_by_user_id(db, current_user.id)
     courses = await CourseRepository.get_all(db, teacher_id=teacher.id) if teacher else []
-    return templates.TemplateResponse("teacher/upload_notes.html", {"request": request, "current_user": current_user, "teacher": current_user, "courses": courses})
+    return templates.TemplateResponse(request=request, name="teacher/upload_notes.html", context={"current_user": current_user, "teacher": current_user, "courses": courses})
 
 @router.post("/teacher/notes/upload")
 async def teacher_upload_notes_post(request: Request, title: str = Form(...), course_id: int = Form(...), description: Optional[str] = Form(None), file: UploadFile = File(...), current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -301,18 +292,15 @@ async def teacher_upload_notes_post(request: Request, title: str = Form(...), co
 async def teacher_course_detail(request: Request, id: int, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
     course = await CourseRepository.get_by_id(db, id)
     if not course: raise HTTPException(status_code=404, detail="Course not found")
-    return templates.TemplateResponse("teacher/course_detail.html", {"request": request, "current_user": current_user, "teacher": current_user, "course": course})
+    return templates.TemplateResponse(request=request, name="teacher/course_detail.html", context={"current_user": current_user, "teacher": current_user, "course": course})
 
 @router.get("/teacher/courses/{id}/students")
 async def teacher_course_students(request: Request, id: int, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
     data = await TeacherService.get_course_students(db, id)
-    return templates.TemplateResponse("teacher/students.html", {
-        "request": request, 
-        "current_user": current_user, 
+    return templates.TemplateResponse(request=request, name="teacher/students.html", context={"current_user": current_user, 
         "teacher": current_user, 
         "students": data["students"], 
-        "filters": data["filters"]
-    })
+        "filters": data["filters"]})
 
 @router.get("/teacher/attendance/take")
 async def teacher_take_attendance(request: Request, course_id: Optional[int] = None, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -346,15 +334,12 @@ async def teacher_take_attendance(request: Request, course_id: Optional[int] = N
                     "avatar": s.user.profile_picture or "/static/images/default_avatar.png"
                 })
 
-    return templates.TemplateResponse("teacher/take_attendance.html", {
-        "request": request, 
-        "current_user": current_user, 
+    return templates.TemplateResponse(request=request, name="teacher/take_attendance.html", context={"current_user": current_user, 
         "teacher": current_user, 
         "courses": courses, 
         "class_info": class_info, 
         "students": students,
-        "today_date": datetime.now().strftime("%Y-%m-%d")
-    })
+        "today_date": datetime.now().strftime("%Y-%m-%d")})
 
 @router.post("/teacher/attendance/save")
 async def teacher_save_attendance(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -413,9 +398,7 @@ async def teacher_attendance_list(request: Request, current_user: User = Depends
     stats = await AttendanceRepository.get_overall_stats(db, teacher.id)
     attendance_records = await AttendanceRepository.get_teacher_attendance_history(db, teacher.id)
     
-    return templates.TemplateResponse("teacher/attendance.html", {
-        "request": request, 
-        "current_user": current_user, 
+    return templates.TemplateResponse(request=request, name="teacher/attendance.html", context={"current_user": current_user, 
         "teacher": current_user, 
         "courses": courses, 
         "classes": GRADE_LEVELS, 
@@ -424,8 +407,7 @@ async def teacher_attendance_list(request: Request, current_user: User = Depends
         "current_month": datetime.now().strftime("%B %Y"), 
         "monthly_overview": [], # Could be implemented if needed
         "monthly_stats": stats, 
-        "attendance_records": attendance_records
-    })
+        "attendance_records": attendance_records})
 
 @router.get("/teacher/attendance/view/{id}")
 async def teacher_view_attendance(request: Request, id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -458,20 +440,17 @@ async def teacher_view_attendance(request: Request, id: str, current_user: User 
             "remarks": r.remarks or "-"
         })
 
-    return templates.TemplateResponse("teacher/view_attendance_session.html", {
-        "request": request, 
-        "current_user": current_user, 
+    return templates.TemplateResponse(request=request, name="teacher/view_attendance_session.html", context={"current_user": current_user, 
         "teacher": current_user, 
         "course": course, 
         "session_date": session_date,
-        "records": formatted_records
-    })
+        "records": formatted_records})
 
 @router.get("/teacher/grades")
 async def teacher_grades(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
     teacher = await TeacherRepository.get_by_user_id(db, current_user.id)
     courses = await CourseRepository.get_all(db, teacher_id=teacher.id) if teacher else []
-    return templates.TemplateResponse("teacher/grades.html", {"request": request, "current_user": current_user, "teacher": current_user, "courses": courses, "stats": {"average_grade": 85, "top_performers": 12, "failing_students": 2, "pending_grading": 5}, "grades": []})
+    return templates.TemplateResponse(request=request, name="teacher/grades.html", context={"current_user": current_user, "teacher": current_user, "courses": courses, "stats": {"average_grade": 85, "top_performers": 12, "failing_students": 2, "pending_grading": 5}, "grades": []})
 
 @router.get("/teacher/grades/add")
 async def teacher_grades_add(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -491,14 +470,11 @@ async def teacher_grades_add(request: Request, current_user: User = Depends(get_
             "student_id": s.student_id
         })
         
-    return templates.TemplateResponse("teacher/add_grade.html", {
-        "request": request, 
-        "current_user": current_user, 
+    return templates.TemplateResponse(request=request, name="teacher/add_grade.html", context={"current_user": current_user, 
         "teacher": current_user, 
         "courses": courses, 
         "students": student_list, 
-        "assessments": []
-    })
+        "assessments": []})
 
 @router.post("/teacher/grades/add")
 async def teacher_grades_add_post(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -557,24 +533,24 @@ async def teacher_tests(request: Request, current_user: User = Depends(get_curre
         total_students = 0; attempted = 0; is_overdue = t.end_time < datetime.utcnow()
         formatted.append({"id": t.id, "title": t.title, "subject": t.subject_name, "grade": t.grade_level, "class": t.grade_level, "section": t.target_section or "All", "start_time": t.start_time.strftime("%Y-%m-%d %H:%M"), "time_remaining": "Ended" if is_overdue else "Active", "duration": t.duration, "total_marks": t.total_points, "attempted": attempted, "total_students": total_students, "participation_rate": 0, "status": "completed" if is_overdue else "active", "status_color": "secondary" if is_overdue else "success", "is_important": False, "is_overdue": is_overdue})
     stats = {"total_tests": len(formatted), "active_tests": sum(1 for t in formatted if t["status"] == "active"), "completed_tests": sum(1 for t in formatted if t["status"] == "completed"), "upcoming_tests": 0}
-    return templates.TemplateResponse("teacher/view_tests.html", {"request": request, "current_user": current_user, "teacher": current_user, "tests": formatted, "stats": stats, "subjects": DEPARTMENTS, "classes": GRADE_LEVELS, "upcoming_tests": []})
+    return templates.TemplateResponse(request=request, name="teacher/view_tests.html", context={"current_user": current_user, "teacher": current_user, "tests": formatted, "stats": stats, "subjects": DEPARTMENTS, "classes": GRADE_LEVELS, "upcoming_tests": []})
 
 @router.get("/teacher/tests/create")
 async def teacher_create_test(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
     teacher = await TeacherRepository.get_by_user_id(db, current_user.id)
-    return templates.TemplateResponse("teacher/create_test.html", {"request": request, "current_user": current_user, "teacher": current_user, "teacher_courses": teacher.courses if teacher else [], "subjects": DEPARTMENTS, "classes": GRADE_LEVELS, "sections": SECTIONS})
+    return templates.TemplateResponse(request=request, name="teacher/create_test.html", context={"current_user": current_user, "teacher": current_user, "teacher_courses": teacher.courses if teacher else [], "subjects": DEPARTMENTS, "classes": GRADE_LEVELS, "sections": SECTIONS})
 
 @router.get("/teacher/tests/{id}/results")
 async def teacher_test_results(request: Request, id: int, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
     test = await TestRepository.get_by_id(db, id)
     if not test: raise HTTPException(status_code=404)
-    return templates.TemplateResponse("teacher/view_tests.html", {"request": request, "current_user": current_user, "teacher": current_user, "test": test, "results": [], "tests": [], "stats": {"total_tests": 0, "active_tests": 0, "completed_tests": 0, "upcoming_tests": 0}, "subjects": DEPARTMENTS, "classes": GRADE_LEVELS, "upcoming_tests": []})
+    return templates.TemplateResponse(request=request, name="teacher/view_tests.html", context={"current_user": current_user, "teacher": current_user, "test": test, "results": [], "tests": [], "stats": {"total_tests": 0, "active_tests": 0, "completed_tests": 0, "upcoming_tests": 0}, "subjects": DEPARTMENTS, "classes": GRADE_LEVELS, "upcoming_tests": []})
 
 @router.get("/teacher/tests/{id}/edit")
 async def teacher_edit_test(request: Request, id: int, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
     test = await TestRepository.get_by_id(db, id)
     if not test: raise HTTPException(status_code=404)
-    return templates.TemplateResponse("teacher/edit_test.html", {"request": request, "current_user": current_user, "teacher": current_user, "test": test, "subjects": DEPARTMENTS, "classes": GRADE_LEVELS, "sections": SECTIONS})
+    return templates.TemplateResponse(request=request, name="teacher/edit_test.html", context={"current_user": current_user, "teacher": current_user, "test": test, "subjects": DEPARTMENTS, "classes": GRADE_LEVELS, "sections": SECTIONS})
 
 @router.post("/teacher/tests/create")
 async def teacher_create_test_post(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -663,7 +639,7 @@ async def teacher_upload_videos(request: Request, current_user: User = Depends(g
     courses = await CourseRepository.get_all(db, teacher_id=teacher.id) if teacher else []
     videos = await VideosRepository.get_by_teacher(db, teacher.id) if teacher else []
     stats = {"total_videos": len(videos), "total_size": 0, "total_views": 0, "this_month": 0}
-    return templates.TemplateResponse("teacher/upload_videos.html", {"request": request, "current_user": current_user, "teacher": current_user, "courses": courses, "videos": videos, "stats": stats, "storage": {"used": 0, "total": 10, "percentage": 0}})
+    return templates.TemplateResponse(request=request, name="teacher/upload_videos.html", context={"current_user": current_user, "teacher": current_user, "courses": courses, "videos": videos, "stats": stats, "storage": {"used": 0, "total": 10, "percentage": 0}})
 
 @router.post("/teacher/videos/upload")
 async def teacher_upload_videos_post(request: Request, title: str = Form(...), course_id: int = Form(...), description: Optional[str] = Form(None), video_file: UploadFile = File(...), current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -686,11 +662,11 @@ async def teacher_courses(request: Request, current_user: User = Depends(get_cur
     for c in courses_data:
         formatted_courses.append({"id": c.id, "subject": c.course_name, "grade": c.grade_level, "code": c.course_code, "description": c.description, "color": "primary", "student_count": len(c.enrollments) if hasattr(c, 'enrollments') else 0, "schedule": "N/A", "progress": 0, "assignment_count": len(c.assignments) if hasattr(c, 'assignments') else 0, "video_count": 0, "note_count": 0})
     stats = {"total_courses": len(formatted_courses), "active_classes": len(formatted_courses), "total_students": sum(c["student_count"] for c in formatted_courses), "upcoming_classes": 0}
-    return templates.TemplateResponse("teacher/courses.html", {"request": request, "current_user": current_user, "teacher": current_user, "courses": formatted_courses, "stats": stats, "subjects": DEPARTMENTS, "classes": GRADE_LEVELS, "todays_classes": []})
+    return templates.TemplateResponse(request=request, name="teacher/courses.html", context={"current_user": current_user, "teacher": current_user, "courses": formatted_courses, "stats": stats, "subjects": DEPARTMENTS, "classes": GRADE_LEVELS, "todays_classes": []})
 
 @router.get("/teacher/notices/create")
 async def teacher_create_notice(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
-    return templates.TemplateResponse("teacher/create_notice.html", {"request": request, "current_user": current_user, "teacher": current_user, "subjects": DEPARTMENTS, "classes": GRADE_LEVELS})
+    return templates.TemplateResponse(request=request, name="teacher/create_notice.html", context={"current_user": current_user, "teacher": current_user, "subjects": DEPARTMENTS, "classes": GRADE_LEVELS})
 
 @router.post("/teacher/notices/create")
 async def teacher_create_notice_post(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -720,11 +696,8 @@ async def teacher_groups(request: Request, current_user: User = Depends(get_curr
     group_repo = GroupRepository(db)
     group_service = GroupService(group_repo)
     data = await group_service.get_groups_list(current_user.id)
-    return templates.TemplateResponse("teacher/groups.html", {
-        "request": request, 
-        "current_user": current_user, 
-        "groups": data["user_groups"]
-    })
+    return templates.TemplateResponse(request=request, name="teacher/groups.html", context={"current_user": current_user, 
+        "groups": data["user_groups"]})
 
 @router.get("/teacher/groups/{group_id}")
 async def teacher_group_detail(request: Request, group_id: int, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -734,16 +707,13 @@ async def teacher_group_detail(request: Request, group_id: int, current_user: Us
     if not data:
         raise HTTPException(status_code=404, detail="Group not found")
         
-    return templates.TemplateResponse("groups/group_detail.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="groups/group_detail.html", context={"current_user": current_user,
         "group": data["group"],
         "is_member": data["is_member"],
         "is_creator": data["is_creator"],
         "posts": data["posts"],
         "member_count": data["member_count"],
-        "is_teacher": True # For template logic
-    })
+        "is_teacher": True}) # For template logic
 
 @router.get("/teacher/groups/{group_id}/posts/create")
 async def teacher_create_post_form(
@@ -761,13 +731,10 @@ async def teacher_create_post_form(
     is_member = any(m.user_id == current_user.id for m in group.members)
     if not is_member: raise HTTPException(status_code=403, detail="Must be a group member to post")
     
-    return templates.TemplateResponse("groups/new_post.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="groups/new_post.html", context={"current_user": current_user,
         "group": group,
         "role_prefix": "teacher",
-        "post_types": ["notice", "note", "link"]
-    })
+        "post_types": ["notice", "note", "link"]})
 
 @router.post("/teacher/groups/{group_id}/posts/create")
 async def teacher_create_post(
@@ -814,12 +781,9 @@ async def teacher_edit_group_form(request: Request, group_id: int, current_user:
     if not member or member.role not in ['creator', 'teacher']:
         raise HTTPException(status_code=403, detail="Not authorized to edit this group")
         
-    return templates.TemplateResponse("groups/edit_group.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="groups/edit_group.html", context={"current_user": current_user,
         "group": group,
-        "role_prefix": "teacher"
-    })
+        "role_prefix": "teacher"})
 
 @router.post("/teacher/groups/{group_id}/edit")
 async def teacher_edit_group(
@@ -863,17 +827,14 @@ async def teacher_group_posts(
     
     posts_data = await post_service.get_group_posts(group_id, current_user.id, post_type, limit, offset)
     
-    return templates.TemplateResponse("groups/group_posts.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="groups/group_posts.html", context={"current_user": current_user,
         "group": {"id": group_id, "name": posts_data["group_name"]},
         "posts": posts_data["posts"],
         "post_type": post_type,
         "page": page,
         "has_more": posts_data["has_more"],
         "is_teacher": True,
-        "post_types": ["notice", "note", "link"]
-    })
+        "post_types": ["notice", "note", "link"]})
 
 @router.get("/teacher/groups/{group_id}/posts/{post_id}")
 async def teacher_view_post(
@@ -892,14 +853,11 @@ async def teacher_view_post(
     post = await post_repo.get_post_by_id(post_id)
     if not post or post.group_id != group_id: raise HTTPException(status_code=404, detail="Post not found")
     
-    return templates.TemplateResponse("groups/view_post.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="groups/view_post.html", context={"current_user": current_user,
         "post": post,
         "group_id": group_id,
         "is_teacher": True,
-        "is_author": post.author_id == current_user.id
-    })
+        "is_author": post.author_id == current_user.id})
 
 @router.post("/teacher/groups/{group_id}/posts/{post_id}/delete")
 async def teacher_delete_post(
@@ -945,7 +903,7 @@ async def teacher_chat(request: Request, current_user: User = Depends(get_curren
     for p in parents:
         student_names = ", ".join([s.user.full_name for s in p['parent'].children]) if hasattr(p['parent'], 'children') else "N/A"
         formatted_parents.append({"id": p['user'].id, "name": p['user'].full_name, "student_name": student_names, "unread_count": p['unread_count']})
-    return templates.TemplateResponse("teacher/chat.html", {"request": request, "current_user": current_user, "teacher": current_user, "students": all_students, "parents": formatted_parents, "teachers": formatted_teachers, "classes": [], "announcements": []})
+    return templates.TemplateResponse(request=request, name="teacher/chat.html", context={"current_user": current_user, "teacher": current_user, "students": all_students, "parents": formatted_parents, "teachers": formatted_teachers, "classes": [], "announcements": []})
 
 @router.get("/teacher/timetable")
 async def teacher_timetable(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -955,7 +913,7 @@ async def teacher_timetable(request: Request, current_user: User = Depends(get_c
     days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
     for d in days:
         week_days.append({"name": d, "date": "Jan 12", "is_today": d == datetime.now().strftime("%A"), "classes": {slot: [] for slot in time_slots}})
-    return templates.TemplateResponse("teacher/timetable.html", {"request": request, "current_user": current_user, "teacher": current_user, "current_week": "Jan 12 - Jan 16, 2026", "prev_week": "prev", "next_week": "next", "week_days": week_days, "time_slots": time_slots, "todays_schedule": [], "upcoming_classes": [], "subjects": DEPARTMENTS, "classes": GRADE_LEVELS})
+    return templates.TemplateResponse(request=request, name="teacher/timetable.html", context={"current_user": current_user, "teacher": current_user, "current_week": "Jan 12 - Jan 16, 2026", "prev_week": "prev", "next_week": "next", "week_days": week_days, "time_slots": time_slots, "todays_schedule": [], "upcoming_classes": [], "subjects": DEPARTMENTS, "classes": GRADE_LEVELS})
 
 @router.post("/teacher/timetable")
 async def teacher_timetable_post(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):

@@ -33,7 +33,7 @@ router = APIRouter()
 @router.get("/", response_class=HTMLResponse)
 async def home_page(request: Request):
     """Home page"""
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="index.html")
 
 @router.get("/logout")
 async def logout(request: Request):
@@ -44,47 +44,47 @@ async def logout(request: Request):
 
 @router.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request):
-    return templates.TemplateResponse("auth/login.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="auth/login.html")
 
 @router.get("/signup", response_class=HTMLResponse)
 async def signup_page(request: Request):
-    return templates.TemplateResponse("auth/signup.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="auth/signup.html")
 
 @router.get("/signup/student", response_class=HTMLResponse)
 async def signup_student_page(request: Request):
-    return templates.TemplateResponse("auth/signup_student.html", {"request": request, "grades": GRADE_LEVELS})
+    return templates.TemplateResponse(request=request, name="auth/signup_student.html", context={"grades": GRADE_LEVELS})
 
 @router.get("/signup/teacher", response_class=HTMLResponse)
 async def signup_teacher_page(request: Request):
-    return templates.TemplateResponse("auth/signup_teacher.html", {"request": request, "departments": DEPARTMENTS})
+    return templates.TemplateResponse(request=request, name="auth/signup_teacher.html", context={"departments": DEPARTMENTS})
 
 @router.get("/signup/authority", response_class=HTMLResponse)
 async def signup_authority_page(request: Request):
-    return templates.TemplateResponse("auth/signup_authority.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="auth/signup_authority.html")
 
 @router.get("/signup/parent", response_class=HTMLResponse)
 async def signup_parent_page(request: Request):
-    return templates.TemplateResponse("auth/signup_parent.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="auth/signup_parent.html")
 
 @router.get("/signup/hod", response_class=HTMLResponse)
 async def signup_hod_page(request: Request):
-    return templates.TemplateResponse("auth/signup_hod.html", {"request": request, "departments": DEPARTMENTS})
+    return templates.TemplateResponse(request=request, name="auth/signup_hod.html", context={"departments": DEPARTMENTS})
 
 @router.get("/signup/exam-section", response_class=HTMLResponse)
 async def signup_exam_section_page(request: Request):
-    return templates.TemplateResponse("auth/signup_exam_section.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="auth/signup_exam_section.html")
 
 @router.get("/signup/library", response_class=HTMLResponse)
 async def signup_library_page(request: Request):
-    return templates.TemplateResponse("auth/signup_library.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="auth/signup_library.html")
 
 @router.get("/signup/account", response_class=HTMLResponse)
 async def signup_account_page(request: Request):
-    return templates.TemplateResponse("auth/signup_account.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="auth/signup_account.html")
 
 @router.get("/signup/admin", response_class=HTMLResponse)
 async def signup_admin_page(request: Request):
-    return templates.TemplateResponse("auth/signup_admin.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="auth/signup_admin.html")
 
 @router.post("/signup/admin")
 async def signup_admin_handler(request: Request):
@@ -121,39 +121,30 @@ async def signup_admin_handler(request: Request):
                 timeout=10.0
             )
             if response.status_code == 201:
-                return templates.TemplateResponse(
-                    "auth/signup_admin.html",
-                    {"request": request, "success": True}
-                )
+                return templates.TemplateResponse(request=request, name="auth/signup_admin.html", context={"success": True})
             else:
                 try:
                     error_data = response.json()
                     error_msg = error_data.get("detail", "Registration failed")
                 except:
                     error_msg = f"Registration failed (status: {response.status_code})"
-                return templates.TemplateResponse(
-                    "auth/signup_admin.html",
-                    {"request": request, "error": error_msg}
-                )
+                return templates.TemplateResponse(request=request, name="auth/signup_admin.html", context={"error": error_msg})
         except Exception as e:
-            return templates.TemplateResponse(
-                "auth/signup_admin.html",
-                {"request": request, "error": str(e)}
-            )
+            return templates.TemplateResponse(request=request, name="auth/signup_admin.html", context={"error": str(e)})
 
 
 @router.get("/register", response_class=HTMLResponse)
 async def register_page(request: Request):
-    return templates.TemplateResponse("auth/signup.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="auth/signup.html")
 
 @router.get("/register/student", response_class=HTMLResponse)
 async def register_student_page(request: Request):
-    return templates.TemplateResponse("auth/signup_student.html", {"request": request, "grades": GRADE_LEVELS})
+    return templates.TemplateResponse(request=request, name="auth/signup_student.html", context={"grades": GRADE_LEVELS})
 
 @router.get("/register/teacher", response_class=HTMLResponse)
 async def register_teacher_page(request: Request):
-    return templates.TemplateResponse("auth/signup_teacher.html", {"request": request, "departments": DEPARTMENTS})
+    return templates.TemplateResponse(request=request, name="auth/signup_teacher.html", context={"departments": DEPARTMENTS})
 
 @router.get("/register/parent", response_class=HTMLResponse)
 async def register_parent_page(request: Request):
-    return templates.TemplateResponse("auth/signup_parent.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="auth/signup_parent.html")

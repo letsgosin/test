@@ -20,11 +20,8 @@ router = APIRouter()
 # ==================== STUDENT CRUD ====================
 @router.get("/authority/students/add")
 async def authority_add_student_form(request: Request, current_user: User = Depends(get_current_user)):
-    return templates.TemplateResponse("authority/add_student.html", {
-        "request": request,
-        "current_user": current_user,
-        "grades": GRADE_LEVELS
-    })
+    return templates.TemplateResponse(request=request, name="authority/add_student.html", context={"current_user": current_user,
+        "grades": GRADE_LEVELS})
 
 @router.post("/authority/students/add")
 async def authority_add_student(request: Request, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -44,22 +41,16 @@ async def authority_add_student(request: Request, current_user: User = Depends(g
 async def authority_student_detail(request: Request, id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     student = StudentRepository.get_by_id(db, id)
     if not student: raise HTTPException(status_code=404)
-    return templates.TemplateResponse("authority/student_detail.html", {
-        "request": request,
-        "current_user": current_user,
-        "student": student
-    })
+    return templates.TemplateResponse(request=request, name="authority/student_detail.html", context={"current_user": current_user,
+        "student": student})
 
 @router.get("/authority/students/{id}/edit")
 async def authority_edit_student_form(request: Request, id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     student = StudentRepository.get_by_id(db, id)
     if not student: raise HTTPException(status_code=404)
-    return templates.TemplateResponse("authority/edit_student.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="authority/edit_student.html", context={"current_user": current_user,
         "student": student,
-        "grades": GRADE_LEVELS
-    })
+        "grades": GRADE_LEVELS})
 
 @router.post("/authority/students/{id}/edit")
 async def authority_edit_student(request: Request, id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -87,11 +78,8 @@ async def authority_delete_student(id: int, current_user: User = Depends(get_cur
 # ==================== TEACHER CRUD ====================
 @router.get("/authority/teachers/add")
 async def authority_add_teacher_form(request: Request, current_user: User = Depends(get_current_user)):
-    return templates.TemplateResponse("authority/add_teacher.html", {
-        "request": request,
-        "current_user": current_user,
-        "departments": DEPARTMENTS
-    })
+    return templates.TemplateResponse(request=request, name="authority/add_teacher.html", context={"current_user": current_user,
+        "departments": DEPARTMENTS})
 
 @router.post("/authority/teachers/add")
 async def authority_add_teacher(request: Request, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -112,23 +100,17 @@ async def authority_add_teacher(request: Request, current_user: User = Depends(g
 async def authority_teacher_detail(request: Request, id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     teacher = TeacherRepository.get_by_id(db, id)
     if not teacher: raise HTTPException(status_code=404)
-    return templates.TemplateResponse("authority/teacher_detail.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="authority/teacher_detail.html", context={"current_user": current_user,
         "teacher": teacher,
-        "courses": teacher.courses if hasattr(teacher, 'courses') else []
-    })
+        "courses": teacher.courses if hasattr(teacher, 'courses') else []})
 
 @router.get("/authority/teachers/{id}/edit")
 async def authority_edit_teacher_form(request: Request, id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     teacher = TeacherRepository.get_by_id(db, id)
     if not teacher: raise HTTPException(status_code=404)
-    return templates.TemplateResponse("authority/edit_teacher.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="authority/edit_teacher.html", context={"current_user": current_user,
         "teacher": teacher,
-        "departments": DEPARTMENTS
-    })
+        "departments": DEPARTMENTS})
 
 @router.post("/authority/teachers/{id}/edit")
 async def authority_edit_teacher(request: Request, id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -155,13 +137,10 @@ async def authority_delete_teacher(id: int, current_user: User = Depends(get_cur
 @router.get("/authority/courses/add")
 async def authority_add_course_form(request: Request, current_user: User = Depends(get_current_user), db: Session =  Depends(get_db)):
     teachers = TeacherRepository.get_all(db)
-    return templates.TemplateResponse("authority/add_course.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="authority/add_course.html", context={"current_user": current_user,
         "teachers": teachers,
         "departments": DEPARTMENTS,
-        "grades": GRADE_LEVELS
-    })
+        "grades": GRADE_LEVELS})
 
 @router.post("/authority/courses/add")
 async def authority_add_course(request: Request, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -180,24 +159,18 @@ async def authority_add_course(request: Request, current_user: User = Depends(ge
 async def authority_course_detail(request: Request, id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     course = CourseRepository.get_by_id(db, id)
     if not course: raise HTTPException(status_code=404)
-    return templates.TemplateResponse("authority/course_detail.html", {
-        "request": request,
-        "current_user": current_user,
-        "course": course
-    })
+    return templates.TemplateResponse(request=request, name="authority/course_detail.html", context={"current_user": current_user,
+        "course": course})
 
 @router.get("/authority/courses/{id}/edit")
 async def authority_edit_course_form(request: Request, id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     course = CourseRepository.get_by_id(db, id)
     if not course: raise HTTPException(status_code=404)
     teachers = TeacherRepository.get_all(db)
-    return templates.TemplateResponse("authority/edit_course.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="authority/edit_course.html", context={"current_user": current_user,
         "course": course,
         "teachers": teachers,
-        "grades": GRADE_LEVELS
-    })
+        "grades": GRADE_LEVELS})
 
 @router.post("/authority/courses/{id}/edit")
 async def authority_edit_course(request: Request, id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -216,11 +189,8 @@ async def authority_edit_course(request: Request, id: int, current_user: User = 
 # ==================== NOTICE CRUD ====================
 @router.get("/authority/notices/create")
 async def authority_create_notice_form(request: Request, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return templates.TemplateResponse("authority/create_notice.html", {
-        "request": request,
-        "current_user": current_user,
-        "grades": GRADE_LEVELS
-    })
+    return templates.TemplateResponse(request=request, name="authority/create_notice.html", context={"current_user": current_user,
+        "grades": GRADE_LEVELS})
 
 @router.post("/authority/notices/create")
 async def authority_create_notice(request: Request, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -238,22 +208,16 @@ async def authority_create_notice(request: Request, current_user: User = Depends
 async def authority_view_notice(request: Request, id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     notice = NoticeRepository.get_by_id(db, id)
     if not notice: raise HTTPException(status_code=404)
-    return templates.TemplateResponse("authority/view_notice.html", {
-        "request": request,
-        "current_user": current_user,
-        "notice": notice
-    })
+    return templates.TemplateResponse(request=request, name="authority/view_notice.html", context={"current_user": current_user,
+        "notice": notice})
 
 @router.get("/authority/notices/{id}/edit")
 async def authority_edit_notice_form(request: Request, id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     notice = NoticeRepository.get_by_id(db, id)
     if not notice: raise HTTPException(status_code=404)
-    return templates.TemplateResponse("authority/edit_notice.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="authority/edit_notice.html", context={"current_user": current_user,
         "notice": notice,
-        "grades": GRADE_LEVELS
-    })
+        "grades": GRADE_LEVELS})
 
 @router.post("/authority/notices/{id}/edit")
 async def authority_edit_notice(request: Request, id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):

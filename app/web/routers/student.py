@@ -45,9 +45,7 @@ async def student_dashboard(request: Request, current_user: User = Depends(get_c
     
     from datetime import date
     
-    return templates.TemplateResponse("student/dashboard.html", {
-        "request": request, 
-        "current_user": current_user, 
+    return templates.TemplateResponse(request=request, name="student/dashboard.html", context={"current_user": current_user, 
         "student": data["student"], 
         "courses": data["courses"], 
         "assignments": data["assignments"], 
@@ -59,8 +57,7 @@ async def student_dashboard(request: Request, current_user: User = Depends(get_c
         "days_labels": data["days_labels"],
         "unread_count": unread_count,
         "library_stats": data["library_stats"],
-        "today": date.today()
-    })
+        "today": date.today()})
 
 @router.get("/student/profile")
 async def student_profile(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -76,7 +73,7 @@ async def student_profile(request: Request, current_user: User = Depends(get_cur
         "address": student.address, "profile_pic": current_user.profile_picture or "/static/images/default-avatar.png",
         "roll_number": student.student_id, "admission_date": student.enrollment_date.strftime('%Y-%m-%d') if student.enrollment_date else "N/A"
     }
-    return templates.TemplateResponse("student/profile.html", {"request": request, "current_user": current_user, "student": student_data})
+    return templates.TemplateResponse(request=request, name="student/profile.html", context={"current_user": current_user, "student": student_data})
 
 @router.post("/student/profile")
 async def student_update_profile(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -107,13 +104,10 @@ async def student_courses(request: Request, current_user: User = Depends(get_cur
     
     courses = await StudentService.get_student_courses_detailed(db, student.id)
     
-    return templates.TemplateResponse("student/courses.html", {
-        "request": request, 
-        "current_user": current_user, 
+    return templates.TemplateResponse(request=request, name="student/courses.html", context={"current_user": current_user, 
         "student": current_user, 
         "current_courses": courses,
-        "completed_courses": []
-    })
+        "completed_courses": []})
 
 @router.get("/student/assignments")
 async def student_assignments(request: Request, status: str = "all", current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -123,14 +117,11 @@ async def student_assignments(request: Request, status: str = "all", current_use
         
     assignments_data = await StudentService.get_assignments_data(db, student.id, status)
     
-    return templates.TemplateResponse("student/assignments.html", {
-        "request": request, 
-        "current_user": current_user, 
+    return templates.TemplateResponse(request=request, name="student/assignments.html", context={"current_user": current_user, 
         "student": current_user, 
         "assignments": assignments_data["filtered_assignments"], 
         "stats": assignments_data["stats"], 
-        "current_filter": status
-    })
+        "current_filter": status})
 
 @router.get("/student/fees")
 async def student_fees(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -140,17 +131,14 @@ async def student_fees(request: Request, current_user: User = Depends(get_curren
         
     data = await StudentService.get_fee_summary(db, student.id)
     
-    return templates.TemplateResponse("student/fees.html", {
-        "request": request, 
-        "current_user": current_user, 
+    return templates.TemplateResponse(request=request, name="student/fees.html", context={"current_user": current_user, 
         "student": current_user, 
         "fee_structure": data["fee_structure"], 
         "payment_history": data["payment_history"], 
         "total_fees": data["total_fees"], 
         "paid_amount": data["paid_amount"], 
         "pending_amount": data["pending_amount"], 
-        "fee_status": data["fee_status"]
-    })
+        "fee_status": data["fee_status"]})
 
 @router.get("/student/assignments/{assignment_id}")
 async def student_assignment_detail(request: Request, assignment_id: int, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -163,7 +151,7 @@ async def student_assignment_detail(request: Request, assignment_id: int, curren
     if submission: status = "graded" if submission.score is not None else "submitted"
     elif assignment.due_date < datetime.utcnow(): status = "overdue"
     assignment_data = {"id": assignment.id, "title": assignment.title, "description": assignment.description, "course": assignment.course.course_name if assignment.course else "Unknown Course", "teacher": assignment.teacher.user.full_name if assignment.teacher else "Unknown Teacher", "due_date": assignment.due_date, "max_score": assignment.max_score, "status": status, "submission": submission, "is_overdue": status == "overdue"}
-    return templates.TemplateResponse("student/assignments_detail.html", {"request": request, "current_user": current_user, "assignment": assignment_data})
+    return templates.TemplateResponse(request=request, name="student/assignments_detail.html", context={"current_user": current_user, "assignment": assignment_data})
 
 @router.post("/student/assignments/{assignment_id}/submit")
 async def student_assignment_submit(assignment_id: int, request: Request, file: UploadFile = File(None), submission_text: str = Form(None), current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -193,7 +181,7 @@ async def student_assignment_submit(assignment_id: int, request: Request, file: 
 async def student_test_list(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
     student = await StudentRepository.get_by_user_id(db, current_user.id)
     tests = await TestRepository.get_available_tests_for_student(db, student.id, section=student.section, grade_level=student.grade_level) if student else []
-    return templates.TemplateResponse("student/test_list.html", {"request": request, "current_user": current_user, "student": current_user, "tests": tests})
+    return templates.TemplateResponse(request=request, name="student/test_list.html", context={"current_user": current_user, "student": current_user, "tests": tests})
 
 @router.get("/student/tests/{test_id}/start")
 async def student_take_test(request: Request, test_id: int, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -206,7 +194,7 @@ async def student_take_test(request: Request, test_id: int, current_user: User =
     if test.grade_level and test.grade_level != student.grade_level: raise HTTPException(status_code=403, detail="This test is not for your grade level")
     if await TestService.has_student_submitted(db, test_id, student.id): return RedirectResponse(f"/student/tests/{test_id}/result")
     submission = await TestService.get_or_create_submission(db, test_id, student.id)
-    return templates.TemplateResponse("student/take_test.html", {"request": request, "test": test, "submission": submission, "user_answers": submission.answers or {}})
+    return templates.TemplateResponse(request=request, name="student/take_test.html", context={"test": test, "submission": submission, "user_answers": submission.answers or {}})
 
 @router.post("/student/tests/{test_id}/submit")
 async def student_submit_test(request: Request, test_id: int, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -244,7 +232,7 @@ async def student_test_result(request: Request, test_id: int, current_user: User
         questions_data.append({"question_text": q.question_text, "user_answer": user_ans or "Not answered", "correct_answer": q.correct_answer, "is_correct": is_correct, "explanation": getattr(q, 'explanation', None)})
     percentage = submission.percentage or 0
     rating = "Excellent" if percentage >= 80 else "Good" if percentage >= 60 else "Average" if percentage >= 40 else "Needs Improvement"
-    return templates.TemplateResponse("student/test_result.html", {"request": request, "test": test, "score": submission.score or 0, "total_questions": len(test.questions), "percentage": round(percentage, 1), "result_status": "Passed" if percentage >= 40 else "Failed", "correct_answers": correct_count, "wrong_answers": wrong_count, "skipped_questions": skipped_count, "time_taken": f"{submission.time_taken // 60}m {submission.time_taken % 60}s" if submission.time_taken else "N/A", "performance_rating": rating, "performance_feedback": "Keep up the great work!" if percentage >= 80 else "Good job!", "questions": questions_data, "improvement_suggestions": ["Review chapters related to incorrect answers."]})
+    return templates.TemplateResponse(request=request, name="student/test_result.html", context={"test": test, "score": submission.score or 0, "total_questions": len(test.questions), "percentage": round(percentage, 1), "result_status": "Passed" if percentage >= 40 else "Failed", "correct_answers": correct_count, "wrong_answers": wrong_count, "skipped_questions": skipped_count, "time_taken": f"{submission.time_taken // 60}m {submission.time_taken % 60}s" if submission.time_taken else "N/A", "performance_rating": rating, "performance_feedback": "Keep up the great work!" if percentage >= 80 else "Good job!", "questions": questions_data, "improvement_suggestions": ["Review chapters related to incorrect answers."]})
 
 @router.get("/student/notices")
 async def student_notices(
@@ -351,21 +339,18 @@ async def student_notices(
     
     important_notices = [n for n in all_notices if n["priority"] in ["high", "urgent"]][:3]
     
-    return templates.TemplateResponse("student/notices.html", {
-        "request": request, 
-        "current_user": current_user, 
+    return templates.TemplateResponse(request=request, name="student/notices.html", context={"current_user": current_user, 
         "student": current_user, 
         "notices": paginated_notices, 
         "important_notices": important_notices,
         "current_page": page,
         "total_pages": total_pages,
         "current_category": category,
-        "categories": ["All", "Exam", "Library", "Account", "HOD", "Teacher", "Authority"]
-    })
+        "categories": ["All", "Exam", "Library", "Account", "HOD", "Teacher", "Authority"]})
 
 @router.get("/student/timetable")
 async def student_timetable(request: Request, current_user: User = Depends(get_current_user)):
-    return templates.TemplateResponse("student/timetable.html", {"request": request, "current_user": current_user, "student": current_user, "timetable": [], "dates": []})
+    return templates.TemplateResponse(request=request, name="student/timetable.html", context={"current_user": current_user, "student": current_user, "timetable": [], "dates": []})
 
 @router.get("/student/notes")
 async def student_notes(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -376,7 +361,7 @@ async def student_notes(request: Request, current_user: User = Depends(get_curre
         if not enrollments and student.grade_level: enrollments = await CourseRepository.get_all(db, grade_level=student.grade_level)
         for cid in [c.id for c in enrollments]: notes.extend(await NotesRepository.get_by_course(db, cid))
     formatted_notes = [{"id": n.id, "title": n.title, "description": n.description or "", "subject": n.course.course_name if n.course else "Unknown", "teacher": n.teacher.full_name if n.teacher else "Unknown", "upload_date": n.uploaded_at.strftime("%Y-%m-%d"), "file_type": n.file_type or "file", "file_url": n.file_path} for n in notes]
-    return templates.TemplateResponse("student/notes.html", {"request": request, "current_user": current_user, "student": current_user, "notes": formatted_notes, "stats": {"total_notes": len(formatted_notes), "total_subjects": len(list(set(n["subject"] for n in formatted_notes))), "total_downloads": 0, "recent_uploads": 0}, "subjects": list(set(n["subject"] for n in formatted_notes))})
+    return templates.TemplateResponse(request=request, name="student/notes.html", context={"current_user": current_user, "student": current_user, "notes": formatted_notes, "stats": {"total_notes": len(formatted_notes), "total_subjects": len(list(set(n["subject"] for n in formatted_notes))), "total_downloads": 0, "recent_uploads": 0}, "subjects": list(set(n["subject"] for n in formatted_notes))})
 
 @router.get("/student/videos")
 async def student_videos(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -406,9 +391,7 @@ async def student_videos(request: Request, current_user: User = Depends(get_curr
     total_videos = len(formatted_videos)
     completion_rate = round((total_watched / total_videos * 100)) if total_videos > 0 else 0
     
-    return templates.TemplateResponse("student/videos.html", {
-        "request": request, 
-        "current_user": current_user, 
+    return templates.TemplateResponse(request=request, name="student/videos.html", context={"current_user": current_user, 
         "student": current_user, 
         "videos": formatted_videos, 
         "progress_stats": {
@@ -418,18 +401,17 @@ async def student_videos(request: Request, current_user: User = Depends(get_curr
             "total_time": "0h 0m", 
             "by_subject": {}
         }, 
-        "subjects": list(set(v["subject"] for v in formatted_videos))
-    })
+        "subjects": list(set(v["subject"] for v in formatted_videos))})
 
 @router.get("/student/forum")
 async def student_forum(request: Request, current_user: User = Depends(get_current_user)):
-    return templates.TemplateResponse("student/forum.html", {"request": request, "current_user": current_user, "student": current_user, "posts": []})
+    return templates.TemplateResponse(request=request, name="student/forum.html", context={"current_user": current_user, "student": current_user, "posts": []})
 
 @router.get("/student/messages")
 async def student_messages(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
     messages = await MessageRepository.get_inbox(db, current_user.id)
     unread_count = await MessageRepository.get_unread_count(db, current_user.id)
-    return templates.TemplateResponse("student/messages.html", {"request": request, "current_user": current_user, "student": current_user, "messages": messages, "unread_count": unread_count})
+    return templates.TemplateResponse(request=request, name="student/messages.html", context={"current_user": current_user, "student": current_user, "messages": messages, "unread_count": unread_count})
 
 @router.post("/student/messages/{message_id}/read")
 async def mark_message_read(message_id: int, db: AsyncSession = Depends(get_async_db), current_user: User = Depends(get_current_user)):
@@ -439,7 +421,7 @@ async def mark_message_read(message_id: int, db: AsyncSession = Depends(get_asyn
 @router.get("/student/teachers")
 async def student_teachers(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
     teachers = await TeacherRepository.get_all(db)
-    return templates.TemplateResponse("student/teachers.html", {"request": request, "current_user": current_user, "student": current_user, "teachers": teachers})
+    return templates.TemplateResponse(request=request, name="student/teachers.html", context={"current_user": current_user, "student": current_user, "teachers": teachers})
 
 @router.post("/student/teachers/{teacher_id}/contact")
 async def student_contact_teacher(teacher_id: int, request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -454,7 +436,7 @@ async def student_groups(request: Request, current_user: User = Depends(get_curr
     from app.repositories.group_repository import GroupRepository
     from app.services.group_service import GroupService
     groups = await GroupService(GroupRepository(db)).get_user_groups(current_user.id, current_user.role)
-    return templates.TemplateResponse("student/groups.html", {"request": request, "current_user": current_user, "groups": groups})
+    return templates.TemplateResponse(request=request, name="student/groups.html", context={"current_user": current_user, "groups": groups})
 
 @router.get("/student/grades")
 async def student_grades(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -463,14 +445,11 @@ async def student_grades(request: Request, current_user: User = Depends(get_curr
         return RedirectResponse("/student/dashboard")
         
     grades_data = await StudentService.get_grades_data(db, student.id)
-    return templates.TemplateResponse("student/grades.html", {
-        "request": request, 
-        "current_user": current_user, 
+    return templates.TemplateResponse(request=request, name="student/grades.html", context={"current_user": current_user, 
         "student": current_user, 
         "grades": grades_data["grades"], 
         "gpa": grades_data["gpa"],
-        "stats": grades_data["stats"]
-    })
+        "stats": grades_data["stats"]})
 
 @router.get("/student/attendance")
 async def student_attendance(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -479,12 +458,9 @@ async def student_attendance(request: Request, current_user: User = Depends(get_
         return RedirectResponse("/student/dashboard")
         
     data = await StudentService.get_attendance_data(db, student.id)
-    return templates.TemplateResponse("student/attendance.html", {
-        "request": request, 
-        "current_user": current_user, 
+    return templates.TemplateResponse(request=request, name="student/attendance.html", context={"current_user": current_user, 
         "student": current_user, 
-        "stats": data
-    })
+        "stats": data})
 
 @router.post("/student/mark-video-watched/{video_id}")
 async def mark_video_watched(video_id: int, db: AsyncSession = Depends(get_async_db), current_user: User = Depends(get_current_user)):
@@ -498,11 +474,8 @@ async def student_groups(request: Request, current_user: User = Depends(get_curr
     group_repo = GroupRepository(db)
     group_service = GroupService(group_repo)
     data = await group_service.get_groups_list(current_user.id)
-    return templates.TemplateResponse("student/groups.html", {
-        "request": request, 
-        "current_user": current_user, 
-        "groups": data["user_groups"]
-    })
+    return templates.TemplateResponse(request=request, name="student/groups.html", context={"current_user": current_user, 
+        "groups": data["user_groups"]})
 
 @router.get("/student/groups/{group_id}")
 async def student_group_detail(request: Request, group_id: int, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -512,16 +485,13 @@ async def student_group_detail(request: Request, group_id: int, current_user: Us
     if not data:
         raise HTTPException(status_code=404, detail="Group not found")
         
-    return templates.TemplateResponse("groups/group_detail.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="groups/group_detail.html", context={"current_user": current_user,
         "group": data["group"],
         "is_member": data["is_member"],
         "is_creator": data["is_creator"],
         "posts": data["posts"],
         "member_count": data["member_count"],
-        "is_teacher": False
-    })
+        "is_teacher": False})
 
 @router.post("/student/groups/join")
 async def student_join_group(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -565,17 +535,14 @@ async def student_group_posts(
     
     posts_data = await post_service.get_group_posts(group_id, current_user.id, post_type, limit, offset)
     
-    return templates.TemplateResponse("groups/group_posts.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="groups/group_posts.html", context={"current_user": current_user,
         "group": {"id": group_id, "name": posts_data["group_name"]},
         "posts": posts_data["posts"],
         "post_type": post_type,
         "page": page,
         "has_more": posts_data["has_more"],
         "is_teacher": False,
-        "post_types": ["notice", "note", "link"]
-    })
+        "post_types": ["notice", "note", "link"]})
 
 @router.get("/student/groups/{group_id}/posts/{post_id}")
 async def student_view_post(
@@ -595,14 +562,11 @@ async def student_view_post(
     post = await post_repo.get_post_by_id(post_id)
     if not post or post.group_id != group_id: raise HTTPException(status_code=404, detail="Post not found")
     
-    return templates.TemplateResponse("groups/view_post.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="groups/view_post.html", context={"current_user": current_user,
         "post": post,
         "group_id": group_id,
         "is_teacher": False,
-        "is_author": post.author_id == current_user.id
-    })
+        "is_author": post.author_id == current_user.id})
 
 # ------------------ EXAM RESULTS & LIBRARY VIEWS ------------------
 
@@ -625,12 +589,9 @@ async def student_exam_results(request: Request, current_user: User = Depends(ge
     )
     exam_results = result.scalars().all()
     
-    return templates.TemplateResponse("student/exam_results.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="student/exam_results.html", context={"current_user": current_user,
         "student": student,
-        "exam_results": exam_results
-    })
+        "exam_results": exam_results})
 
 @router.get("/student/library")
 async def student_library(request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_async_db)):
@@ -663,9 +624,7 @@ async def student_library(request: Request, current_user: User = Depends(get_cur
     today = date.today()
     overdue_count = sum(1 for loan in active_loans if loan.due_date and loan.due_date < today)
     
-    return templates.TemplateResponse("student/library.html", {
-        "request": request,
-        "current_user": current_user,
+    return templates.TemplateResponse(request=request, name="student/library.html", context={"current_user": current_user,
         "student": student,
         "book_loans": book_loans,
         "active_loans": active_loans,
@@ -673,5 +632,4 @@ async def student_library(request: Request, current_user: User = Depends(get_cur
         "total_fines": total_fines,
         "currently_borrowed": currently_borrowed,
         "overdue_count": overdue_count,
-        "today": today
-    })
+        "today": today})
